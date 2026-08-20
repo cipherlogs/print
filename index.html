@@ -7,16 +7,18 @@
   </head>
   <body>
     <script>
-      // Initialize the agent at application startup.
-      const fpPromise =
-        import("https://fpjscdn.net/v4/VO1ETjpV54qFXY4sLfw1").then(
-          (Fingerprint) => Fingerprint.start(),
-        );
+  // Initialize the agent at application startup.
+  const fpPromise = import('https://learn.cipherlogs.com/web/v4/VO1ETjpV54qFXY4sLfw1')
+    .then(Fingerprint =>
+      Fingerprint.start({
+        endpoints: ["https://learn.cipherlogs.com"]
+      })
+    )
 
-      // Get the visitor and event identifier when you need it.
-      fpPromise
-        .then((fp) => fp.get())
-        .then((result) => console.log(result.event_id, result.visitor_id));
-    </script>
+  // Get the visitor and event identifier when you need it.
+  fpPromise
+    .then(fp => fp.get())
+    .then(result => console.log(result.event_id, result.visitor_id))
+</script>
   </body>
 </html>
