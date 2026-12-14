@@ -6,7 +6,39 @@
     <title>Trying fingerprinting!</title>
   </head>
   <body>
+    <h1>Trying fingerprinting!</h1>
+    <p>
+      Append <code>?lid=your-value</code> to the URL to group this event under a
+      linked id. Leave it off and the request is made without one.
+    </p>
+    <p id="fp-status" role="status">Waiting for the Fingerprint agent&hellip;</p>
+    <pre id="fp-result" data-state="pending" data-event-id="" data-visitor-id="" data-linked-id=""></pre>
     <script>
+  // Only an explicit, non-empty ?lid= is forwarded. With no lid the call is made
+  // with no arguments at all, so no linkedId key is sent and existing behaviour
+  // is unchanged. No fallback id is invented: an implicit per-load id would
+  // silently change what the velocity signals mean.
+  const lidParam = new URLSearchParams(location.search).get("lid");
+  const linkedId = lidParam && lidParam.trim() ? lidParam.trim() : null;
+
+  const resultEl = document.getElementById("fp-result");
+  const statusEl = document.getElementById("fp-status");
+
+  function render(state, eventId, visitorId, text) {
+    resultEl.dataset.state = state;
+    resultEl.dataset.eventId = eventId;
+    resultEl.dataset.visitorId = visitorId;
+    resultEl.dataset.linkedId = linkedId === null ? "" : linkedId;
+    resultEl.textContent = text;
+  }
+
+  render(
+    "pending",
+    "",
+    "",
+    "linked_id=" + (linkedId === null ? "(none)" : linkedId) + " waiting for event\u2026"
+  );
+
   // Initialize the agent at application startup.
   const fpPromise = import('https://work.cipherlogs.com/web/v4/nvgnHJFjVCWQP7OXm8a7')
     .then(Fingerprint =>
@@ -17,8 +49,30 @@
 
   // Get the visitor and event identifier when you need it.
   fpPromise
-    .then(fp => fp.get())
-    .then(result => console.log(result.event_id, result.visitor_id))
+    .then(fp => (linkedId === null ? fp.get() : fp.get({ linkedId })))
+    .then(result => {
+      console.log(result.event_id, result.visitor_id)
+      render(
+        "ok",
+        result.event_id,
+        result.visitor_id,
+        "event_id=" + result.event_id +
+          " visitor_id=" + result.visitor_id +
+          " linked_id=" + (linkedId === null ? "(none)" : linkedId)
+      )
+      statusEl.textContent = "Identification event received."
+    })
+    .catch(err => {
+      console.error(err)
+      const message = String((err && err.message) || err).split("\n")[0]
+      render(
+        "error",
+        "",
+        "",
+        "error=" + message + " linked_id=" + (linkedId === null ? "(none)" : linkedId)
+      )
+      statusEl.textContent = "Fingerprint request failed: " + message
+    })
 </script>
   </body>
 </html>
