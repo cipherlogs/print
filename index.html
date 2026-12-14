@@ -8,8 +8,12 @@
   <body>
     <script>
   // Initialize the agent at application startup.
-    const fpPromise = import('https://fpjscdn.net/v4/QVTz4PvJUUtPvQEm9fmo')
-    .then(Fingerprint => Fingerprint.start())
+  const fpPromise = import('https://work.cipherlogs.com/web/v4/nvgnHJFjVCWQP7OXm8a7')
+    .then(Fingerprint =>
+      Fingerprint.start({
+        endpoints: ["https://work.cipherlogs.com"]
+      })
+    )
 
   // Get the visitor and event identifier when you need it.
   fpPromise
